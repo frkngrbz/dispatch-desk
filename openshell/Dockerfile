@@ -5,5 +5,5 @@ COPY tools/ /opt/dispatch-desk/tools/
 COPY data/inbox/ /agent/inbox/
 # Owned by the sandbox user on purpose: anything blocked below is blocked by the
 # OpenShell policy (Landlock), not by ordinary file permissions.
-RUN mkdir -p /sandbox/outbox && chown -R node:node /sandbox /agent /opt/dispatch-desk
+RUN mkdir -p /sandbox/outbox /sandbox/.openclaw && chown -R node:node /sandbox /agent /opt/dispatch-desk
 WORKDIR /sandbox

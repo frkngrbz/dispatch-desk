@@ -1,0 +1,27 @@
+// OpenClaw settings used for the dispatch desk (merge into ~/.openclaw/openclaw.json
+// with `openclaw config patch --file openclaw.config.example.json5`).
+{
+  agents: {
+    defaults: {
+      workspace: "/ABSOLUTE/PATH/TO/dispatch-desk/workspace",
+      model: { primary: "openai/gpt-6-astra" },
+      // Every tool call runs in an OpenShell sandbox; the agent sees a read-only
+      // copy of its workspace at /agent and writes to /sandbox.
+      sandbox: { mode: "all", backend: "openshell", scope: "session", workspaceAccess: "ro" },
+    },
+  },
+  tools: { codeMode: false },
+  plugins: {
+    entries: {
+      openshell: {
+        enabled: true,
+        config: {
+          from: "dispatch-desk-sandbox:dev",
+          mode: "mirror",
+          policy: "/ABSOLUTE/PATH/TO/dispatch-desk/openshell/policy.yaml",
+          autoProviders: false,
+        },
+      },
+    },
+  },
+}
