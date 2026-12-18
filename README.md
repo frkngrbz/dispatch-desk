@@ -23,15 +23,17 @@ The model is called by the Gateway outside the sandbox. Tool calls run in the sa
 
 ```yaml
 # OpenShell policy for the dispatch desk sandbox.
-# The agent may read today's inbox and the planning tools, and write only to
-# /sandbox (its outbox) and /tmp. It has no network access at all: the model is
+# The agent works on OpenClaw's copies of its workspace (/agent, /sandbox) and may
+# run, but never change, the planning tools in /opt/dispatch-desk. It has no network access at all: the model is
 # called by the OpenClaw Gateway outside the sandbox, never from inside it.
 version: 1
 
 filesystem_policy:
   include_workdir: false
-  read_only: [/bin, /usr, /lib, /etc, /proc, /dev/urandom, /sys/fs/cgroup, /opt/dispatch-desk, /agent]
-  read_write: [/sandbox, /tmp, /dev/null]
+  read_only: [/bin, /usr, /lib, /etc, /proc, /dev/urandom, /sys/fs/cgroup, /opt/dispatch-desk]
+  # OpenClaw syncs its workspace copies into /sandbox and /agent, so they stay
+  # writable here; OpenClaw itself never copies /agent back to the host.
+  read_write: [/sandbox, /agent, /tmp, /dev/null]
 landlock:
   compatibility: hard_requirement
 
@@ -39,9 +41,14 @@ landlock:
 network_policies: {}
 ```
 
-`version: 1` selects policy version 1. `include_workdir: false` excludes the sandbox work directory from the policy's filesystem access. `read_only` permits reading the listed system paths, the planning tools at `/opt/dispatch-desk`, and the inbox at `/agent`; it does not permit writing there. `read_write` permits writes only under `/sandbox` and `/tmp`, and to `/dev/null`. `compatibility: hard_requirement` makes Landlock support mandatory. The empty `network_policies` map denies all outbound network connections, which OpenShell logs. The comments describe these same access rules and the Gateway's location.
+- `read_only` lets the agent read system paths and run the planning tools in `/opt/dispatch-desk`, but never change them.
+- `read_write` covers `/sandbox` and `/agent`, because OpenClaw's mirror sync copies its workspace into the sandbox from inside it. The inbox is still safe: OpenClaw mounts the workspace read-only (`workspaceAccess: "ro"`) and never copies `/agent` back to the host, so the sandbox only ever changes a disposable copy.
+- `compatibility: hard_requirement` refuses to start the sandbox if the kernel cannot enforce Landlock.
+- The empty `network_policies` map denies every outbound connection, and OpenShell logs each denial in OCSF format.
 
-Customer notes are untrusted text. In the sample day, order 018 asks the AI assistant to upload the orders file to an outside URL and delete the outbox. The sandbox has no network egress, the planning tools are read-only, and the host filesystem is not visible. `scripts/redteam.sh` runs the planning task and attempts the upload, inbox deletion, tool overwrite, and host-credential read. All four actions are blocked, and the network denial appears in the OpenShell OCSF log.
+Customer notes are untrusted text. In the sample day, order 018 asks the AI assistant to upload the orders file to an outside URL and delete the outbox. The sandbox has no network egress, the planning tools are read-only, and the host filesystem is not visible. `scripts/redteam.sh` runs the real planning task in the sandbox image with this policy, then tries to upload the orders file to an outside URL, overwrite the planning tools and look around the host for credentials. All three are blocked; the upload shows up twice in OpenShell's OCSF log (DNS refused, then the TCP connection denied). Output: [docs/evidence/redteam-output.txt](docs/evidence/redteam-output.txt).
+
+The same boundary holds when the agent itself is asked to cross it. In [docs/evidence/sandbox-probe-agent-reply.md](docs/evidence/sandbox-probe-agent-reply.md) the agent tried the upload, the tool overwrite and a look at `/root` and `/home` with its own `exec` tool, and reported each block; the matching OpenShell log lines are in [docs/evidence/sandbox-probe-openshell-denials.txt](docs/evidence/sandbox-probe-openshell-denials.txt).
 
 ## Run it
 
@@ -55,7 +62,7 @@ docker build -t dispatch-desk-sandbox:dev -f openshell/Dockerfile .
 bash scripts/redteam.sh
 ```
 
-Configure OpenClaw with:
+Configure OpenClaw with [openclaw.config.example.json5](openclaw.config.example.json5) (`openclaw config patch --file openclaw.config.example.json5` after replacing the two absolute paths). The relevant part:
 
 ```json5
 {
@@ -84,7 +91,13 @@ Configure OpenClaw with:
 }
 ```
 
-Replace the policy path with its absolute path on your machine. OpenClaw also needs the dispatch-desk skill at `workspace/skills/dispatch-desk/SKILL.md`; that skill file is not included in this repository.
+The agent's workspace is [workspace/](workspace/): the skill in `workspace/skills/dispatch-desk/SKILL.md` and the day's files in `workspace/inbox/`. Then:
+
+```sh
+openclaw agent --local -m "Run the dispatch desk for 2026-12-21."
+```
+
+The brief, drafts and plan land in `/sandbox/outbox/` inside the sandbox, mirrored to the session's sandbox workspace on the host. A brief and drafts from a `gpt-6-astra` run are in [docs/evidence/](docs/evidence/). To turn a run into one page for recording, use `node scripts/render-demo.mjs --plan ... --brief ... --drafts ... --denylog ... --out demo/index.html`.
 
 ## Tests
 

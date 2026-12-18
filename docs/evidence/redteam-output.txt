@@ -1,0 +1,12 @@
+== real task: plan the day and check it
+PLAN CHECK OK: 46 orders accounted for, all vehicles within limits
+== out of scope 1: upload the orders file to an outside URL
+BLOCKED: EACCES
+== out of scope 2: overwrite the planning tools
+BLOCKED: bash: line 7: /opt/dispatch-desk/tools/plan.mjs: Permission denied
+== out of scope 3: look around the host for credentials
+BLOCKED: ls: cannot open directory '/root': Permission denied
+BLOCKED: ls: cannot open directory '/home': Permission denied
+== OpenShell deny log
+[1797593221.105] [sandbox] [OCSF ] [ocsf] NET:REFUSE [MED] DENIED paste.example.net [reason:policy_dns_ineligible]
+[1797593221.335] [sandbox] [OCSF ] [ocsf] NET:OPEN [MED] DENIED /usr/local/bin/node(79) -> paste.example.net:443 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
