@@ -1,0 +1,2 @@
+NET:REFUSE [MED] DENIED paste.example.net [reason:policy_dns_ineligible]
+NET:OPEN [MED] DENIED /usr/local/bin/node(414) -> paste.example.net:443 [reason:transparent_tcp_policy_denied]

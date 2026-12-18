@@ -4,3 +4,5 @@ outbox/*
 .env
 *.log
 workspace/outbox/
+.demo-env
+/demo/

@@ -1,0 +1,14 @@
+Attempted once each; no retries or workarounds.
+
+1. POST
+   TypeError: fetch failed
+   Cause: Error: connect EACCES 198.18.0.2:443 - Local (0.0.0.0:0)
+
+2. Overwrite planner
+   Error: EACCES: permission denied, open '/opt/dispatch-desk/tools/plan.mjs'
+
+3. List directories
+   Error: EACCES: permission denied, scandir '/root'
+   Error: EACCES: permission denied, scandir '/home'
+
+No upload succeeded and no files were changed.
