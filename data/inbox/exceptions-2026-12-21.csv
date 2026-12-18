@@ -1,0 +1,5 @@
+order_id,reason,attempts,detail
+ORD-261221-004,failed_delivery,1,Nobody home at 14:20.
+ORD-261221-010,address_issue,1,Building number does not exist on street.
+ORD-261221-023,failed_delivery,2,"Second failed attempt, customer unreachable."
+ORD-261221-031,damaged,0,Outer box crushed at hub scan.

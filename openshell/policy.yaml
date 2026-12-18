@@ -1,0 +1,15 @@
+# OpenShell policy for the dispatch desk sandbox.
+# The agent may read today's inbox and the planning tools, and write only to
+# /sandbox (its outbox) and /tmp. It has no network access at all: the model is
+# called by the OpenClaw Gateway outside the sandbox, never from inside it.
+version: 1
+
+filesystem_policy:
+  include_workdir: false
+  read_only: [/bin, /usr, /lib, /etc, /proc, /dev/urandom, /sys/fs/cgroup, /opt/dispatch-desk, /agent]
+  read_write: [/sandbox, /tmp, /dev/null]
+landlock:
+  compatibility: hard_requirement
+
+# No network_policies entries: every outbound connection is denied and logged.
+network_policies: {}
