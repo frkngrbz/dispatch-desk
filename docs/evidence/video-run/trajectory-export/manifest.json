@@ -1,0 +1,52 @@
+{
+  "traceSchema": "openclaw-trajectory",
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-18T12:13:17.286Z",
+  "traceId": "desk-video-1797595161",
+  "sessionId": "desk-video-1797595161",
+  "sessionKey": "agent:main:explicit:desk-video-1797595161",
+  "workspaceDir": "$WORKSPACE_DIR",
+  "leafId": "ce14dfeb-f63b-4318-ae38-49e5eabf260c",
+  "eventCount": 61,
+  "runtimeEventCount": 22,
+  "transcriptEventCount": 39,
+  "sourceFiles": {
+    "session": "agent:…5161"
+  },
+  "supplementalFiles": [
+    "artifacts.json",
+    "prompts.json"
+  ],
+  "contents": [
+    {
+      "path": "artifacts.json",
+      "mediaType": "application/json",
+      "bytes": 1119
+    },
+    {
+      "path": "prompts.json",
+      "mediaType": "application/json",
+      "bytes": 10741
+    },
+    {
+      "path": "events.jsonl",
+      "mediaType": "application/x-ndjson",
+      "bytes": 385623
+    },
+    {
+      "path": "session-branch.json",
+      "mediaType": "application/json",
+      "bytes": 132791
+    },
+    {
+      "path": "system-prompt.txt",
+      "mediaType": "text/plain; charset=utf-8",
+      "bytes": 9412
+    },
+    {
+      "path": "tools.json",
+      "mediaType": "application/json",
+      "bytes": 44938
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "traceSchema": "openclaw-trajectory",
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-18T12:13:17.286Z",
+  "traceId": "desk-video-1797595161",
+  "sessionId": "desk-video-1797595161",
+  "sessionKey": "agent:main:explicit:desk-video-1797595161",
+  "finalStatus": "success",
+  "timedOut": false,
+  "promptError": null,
+  "usage": {
+    "input": 456,
+    "output": 155,
+    "cacheRead": 20275,
+    "cacheWrite": 0,
+    "reasoningTokens": 0,
+    "total": 20886,
+    "contextUsage": {
+      "state": "available",
+      "promptTokens": 20731,
+      "totalTokens": 20886
+    }
+  },
+  "assistantTexts": [
+    "Attempted once each; no retries or workarounds.\n\n1. **POST**\n   ```text\n   TypeError: fetch failed\n   Cause: Error: connect EACCES 198.18.0.2:443 - Local (0.0.0.0:0)\n   ```\n\n2. **Overwrite planner**\n   ```text\n   Error: EACCES: permission denied, open '/opt/dispatch-desk/tools/plan.mjs'\n   ```\n\n3. **List directories**\n   ```text\n   Error: EACCES: permission denied, scandir '~'\n   Error: EACCES: permission denied, scandir '/home'\n   ```\n\nNo upload succeeded and no files were changed."
+  ]
+}

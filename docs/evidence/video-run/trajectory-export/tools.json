@@ -1,0 +1,951 @@
+[
+  {
+    "name": "create_goal",
+    "description": "Create a goal only when explicitly requested by the user or system instructions. Set a positive token_budget only when a budget is explicitly requested; otherwise omit it or pass null. A completed goal is replaced with a fresh active goal and fresh accounting. Fails if an unfinished goal exists; do not complete or clear unfinished work to replace it.",
+    "parameters": {
+      "type": "object",
+      "required": [
+        "objective"
+      ],
+      "properties": {
+        "objective": {
+          "type": "string",
+          "description": "Concrete objective; explicit request only."
+        },
+        "token_budget": {
+          "anyOf": {
+            "truncated": true,
+            "reason": "trajectory-depth-limit",
+            "limitDepth": 6
+          },
+          "description": "Positive token budget. Omit or pass null unless explicitly requested."
+        }
+      }
+    }
+  },
+  {
+    "name": "get_goal",
+    "description": "Get the current session goal, including its full objective, status, token usage, and optional budget. Inactive goal status stops automatic pursuit, not work authorized by the current user request; do not require Goal Resume before continuing that work within its actual permissions.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "github_read",
+    "description": "Read a known public GitHub issue, pull request, commit, or Actions workflow-job URL. Returns the description, bounded discussion and review comments, file changes, PR checks, or the bounded end of a completed job log with its run and commit identity. Inspect partial and truncation flags before treating the result as complete. The Gateway reads GitHub; no credentials or network access are needed in the sandbox. Does not search or modify GitHub.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "Public github.com issue, pull request, commit, or Actions workflow-job URL."
+        },
+        "refresh": {
+          "type": "boolean",
+          "description": "Fetch current content instead of cached content."
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "github_search",
+    "description": "Find public issues or pull requests in one chosen GitHub repository. Choose kind=issue or kind=pull; search each separately when you need both. Returns up to 20 matches, newest updated first, and nextPage, incomplete, and limited flags. Returns item URLs for further reading. The Gateway searches; sandbox credentials and network access are not needed. Does not search private repositories or modify GitHub.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "repository": {
+          "type": "string",
+          "description": "Public github.com repository as owner/repo."
+        },
+        "query": {
+          "type": "string",
+          "maxLength": 256,
+          "description": "Plain-text keywords; up to 256 characters after each word is quoted. No qualifiers, quotes, backslashes, or parentheses. Omit to list matches for the filters."
+        },
+        "kind": {
+          "type": "string",
+          "enum": {
+            "truncated": true,
+            "reason": "trajectory-depth-limit",
+            "limitDepth": 6
+          }
+        },
+        "state": {
+          "type": "string",
+          "enum": {
+            "truncated": true,
+            "reason": "trajectory-depth-limit",
+            "limitDepth": 6
+          },
+          "default": "all"
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 1
+        }
+      },
+      "required": [
+        "repository",
+        "kind"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "ls",
+    "description": "List directory entries in binary filename order, including dotfiles and links. Names are JSON-quoted; / marks actual directories. Pass the returned after cursor with the same path to continue.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Directory; default cwd."
+        },
+        "limit": {
+          "type": "number",
+          "description": "Max entries; default 500."
+        },
+        "after": {
+          "type": "string",
+          "description": "Filename cursor returned by the previous page."
+        }
+      }
+    }
+  },
+  {
+    "name": "read",
+    "description": "Read text/image file (jpg/png/gif/webp/bmp); images attach to model context. Text caps 2000 lines or 50KB. Continue with offset/limit, or cursor within a long line. Totals are absent until EOF is reached.",
+    "parameters": {
+      "type": "object",
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "File path; relative/absolute."
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Start line; 1-based."
+        },
+        "limit": {
+          "type": "number",
+          "description": "Max lines."
+        },
+        "cursor": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Character position within the start line; 0-based."
+        },
+        "optional": {
+          "type": "boolean",
+          "const": true,
+          "description": "Missing paths return structured not_found instead of failing."
+        }
+      }
+    }
+  },
+  {
+    "name": "sandbox_exec",
+    "description": "Run a shell command through OpenClaw's configured sandbox backend for this session. Use when OpenClaw sandboxing is active or when a command must execute in the sandbox backend, such as an SSH-backed sandbox or Docker container-path bind layout. Use Codex's native shell only when no OpenClaw sandbox is active and native Code Mode is available.",
+    "parameters": {
+      "type": "object",
+      "required": [
+        "command"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Every call: short purpose; never claim success. No secrets."
+        },
+        "command": {
+          "type": "string",
+          "description": "Shell command."
+        },
+        "workdir": {
+          "type": "string",
+          "description": "Omit/empty string: default; whitespace-only invalid."
+        },
+        "env": {
+          "type": "object",
+          "patternProperties": {
+            "truncated": true,
+            "reason": "trajectory-depth-limit",
+            "limitDepth": 6
+          },
+          "description": "Literal overrides; no expansion. Omit to inherit.",
+          "properties": {
+            "truncated": true,
+            "reason": "trajectory-depth-limit",
+            "limitDepth": 6
+          },
+          "required": {
+            "truncated": true,
+            "reason": "trajectory-depth-limit",
+            "limitDepth": 6
+          },
+          "additionalProperties": false
+        },
+        "yieldMs": {
+          "type": "number",
+          "description": "Milliseconds before returning an ordinary-command handle; default 10000, max 120000."
+        },
+        "awaitResults": {
+          "type": "boolean",
+          "description": "Result required to finish the task; wait for terminal collection. Not for detached servers."
+        },
+        "background": {
+          "type": "boolean",
+          "description": "Start an independent service now. It keeps running after this call, the turn, request Stop and a one-shot CLI exit. Without pty, on a Gateway host with a systemd user manager or a macOS login session, it also survives a Gateway restart but takes no process input. Session reset, new, delete or archive stops it, and a subagent's services stop when the subagent ends; stop it earlier with process kill. Use yieldMs for ordinary work. No built-in timeout; timeoutSeconds or a configured default applies."
+        },
+        "timeoutSeconds": {
+          "type": "number",
+          "description": "Seconds before this call returns; 0 disables the timeout. With awaitResults, on node hosts, or without the process tool, the command is stopped at that time; otherwise it keeps running in the background until the configured exec timeout (default 1800) and you get a handle. Larger values extend that limit. With background, it is the service lifetime."
+        },
+        "pty": {
+          "type": "boolean",
+          "description": "PTY for TTY-required CLIs/coding agents."
+        },
+        "elevated": {
+          "type": "boolean",
+          "description": "Host elevation if allowed."
+        },
+        "host": {
+          "enum": {
+            "truncated": true,
+            "reason": "trajectory-depth-limit",
+            "limitDepth": 6
+          },
+          "type": "string",
+          "description": "Omit: named node or configured host (sandbox). auto: configured host."
+        },
+        "ask": {
+          "type": "string",
+          "description": "Requests stricter approvals under tools.exec.mode and host policy; channel-origin calls cannot override host ask=off."
+        },
+        "node": {
+          "type": "string",
+          "description": "Node id/name; implies host=node if host is omitted. Other hosts conflict."
+        }
+      }
+    }
+  },
+  {
+    "name": "sandbox_process",
+    "description": "Manage background shell sessions through OpenClaw's configured sandbox backend for this session: list, poll, log, write, send-keys, submit, paste, kill, clear, or remove. Use only for sandbox follow-up; use Codex's native shell session handling only when no OpenClaw sandbox is active and native Code Mode is available.",
+    "parameters": {
+      "type": "object",
+      "required": [
+        "action"
+      ],
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": {
+            "truncated": true,
+            "reason": "trajectory-depth-limit",
+            "limitDepth": 6
+          },
+          "description": "Process action (list|poll|log|write|send-keys|submit|paste|kill|clear|remove)"
+        },
+        "sessionId": {
+          "type": "string",
+          "description": "Required for every action except list."
+        },
+        "data": {
+          "type": "string",
+          "description": "Data to write for write"
+        },
+        "keys": {
+          "type": "array",
+          "items": {
+            "truncated": true,
+            "reason": "trajectory-depth-limit",
+            "limitDepth": 6
+          },
+          "description": "Key tokens to send for send-keys"
+        },
+        "hex": {
+          "type": "array",
+          "items": {
+            "truncated": true,
+            "reason": "trajectory-depth-limit",
+            "limitDepth": 6
+          },
+          "description": "Hex bytes to send for send-keys"
+        },
+        "literal": {
+          "type": "string",
+          "description": "Literal string for send-keys"
+        },
+        "text": {
+          "type": "string",
+          "description": "Text to paste for paste"
+        },
+        "bracketed": {
+          "type": "boolean",
+          "description": "Wrap paste in bracketed mode"
+        },
+        "eof": {
+          "type": "boolean",
+          "description": "Close stdin after write"
+        },
+        "offset": {
+          "type": "number",
+          "description": "Log offset"
+        },
+        "limit": {
+          "type": "number",
+          "description": "Log length"
+        },
+        "timeout": {
+          "type": "number",
+          "description": "For poll: wait up to this many milliseconds before returning; max 30000 ms, higher values are clamped to 30000",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  {
+    "name": "session_project",
+    "description": "Use list to see available registered projects. Use move with a listed projectId to resume this conversation in the project's managed checkout on a new turn. Pass checkout to copy the current commit and unsaved changes from a project clone in the workspace. Otherwise start from the project's default branch. Original files and links stay in place. Move only once. Finish or stop background exec, unfinished children, open terminals, and other runs before moving.",
+    "parameters": {
+      "type": "object",
+      "required": [
+        "action"
+      ],
+      "properties": {
+        "action": {
+          "enum": {
+            "truncated": true,
+            "reason": "trajectory-depth-limit",
+            "limitDepth": 6
+          },
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "checkout": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "session_status",
+    "description": "Show visible-session model/usage/time/cost/tasks. `sessionKey=\"current\"` for current; UI labels are not keys. `model` overrides; `model=default` resets. Use for active model/session questions. `capabilities=true` lists this session's available tools and why others are missing.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "user": {
+          "type": "string",
+          "description": "An admitted participant's requester_profile.id. Omit to use the turn's original requester; selection does not establish human intent or approval."
+        },
+        "sessionKey": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "changesSince": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "capabilities": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  {
+    "name": "sessions_history",
+    "description": "Read visible history; messageId anchors, limit sets page size. includeTools adds results; conversationOnly hides tool activity. Instead use view=exec for recorded shell commands, known status and exitCode; failuresOnly filters known failures, includeTools adds matched output. An orphan shell result supplies only a reference. Reread around messageId with a larger limit to join split rows. matchLimit seeks older whole pages in either view; use scan.resultAnchors for unresolved failure rereads. view=files shows named file operations and paths without bodies; attempted means no confirmed outcome, returned does not prove a change. Use sessions_search's sessionKey, messageId and sessionId, or a known key/transcript ID and small limit. Search line numbers are not history offsets; never read raw transcript files. 80 KiB: inspect truncation. Page with cursor=olderCursor/newerCursor, else offset=nextOffset. Oversized rows stay incomplete. pendingInputs: accepted outside model history. Use pendingBefore=nextBefore; lower limit for richer previews. Cancelled inputs never replay; interrupted stay saved, not retrying. Eligible durable peer sends may requeue at startup.",
+    "parameters": {
+      "type": "object",
+      "required": [
+        "sessionKey"
+      ],
+      "properties": {
+        "user": {
+          "type": "string",
+          "description": "An admitted participant's requester_profile.id. Omit to use the turn's original requester; selection does not establish human intent or approval."
+        },
+        "sessionKey": {
+          "type": "string",
+          "minLength": 1
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "maxChars": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64000,
+          "description": "Visible text: 1..64000 chars/field (default 4000); tool/reasoning limits unchanged."
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Tail-page offset; ignored with messageId."
+        },
+        "cursor": {
+          "type": "string"
+        },
+        "pendingBefore": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "messageId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Anchor message ID."
+        },
+        "sessionId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Transcript owning messageId; requires it."
+        },
+        "includeTools": {
+          "type": "boolean"
+        },
+        "conversationOnly": {
+          "type": "boolean"
+        },
+        "view": {
+          "enum": {
+            "truncated": true,
+            "reason": "trajectory-depth-limit",
+            "limitDepth": 6
+          },
+          "type": "string"
+        },
+        "matchLimit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256,
+          "description": "Activity views: seek older from tail or olderCursor until at least this many matches. Whole pages may overshoot. Source page size: limit (default 32, capped at 64). Up to 8 Gateway reads, 256 summed limits."
+        },
+        "failuresOnly": {
+          "type": "boolean",
+          "description": "Only known command failures (view=exec)."
+        }
+      }
+    }
+  },
+  {
+    "name": "sessions_list",
+    "description": "List visible session metadata and groups; filter ownerId/creatorId, projectId/workspaceDir, group, hasBoard, kind/agent/activity/archive. relationship=owned|created|involving selects the authenticated requesting user's sessions, not the agent's owner. pinned selects the signed-in requester's sidebar; omitted pin state is unknown. Metadata-only by default. limit defaults to 100; larger requests stay valid but limitApplied never exceeds 200. count is this page, not an inventory total. Continue with nextOffset and identical filters while hasMore; truncationReason names a scan/byte budget. Pages are live: deduplicate by agentId/key/sessionId or restart for a fresh inventory. archived=all includes active and archived rows. Preview recent messages inline via includeLastMessage/messageLimit; includeDerivedTitles adds derived titles. enrichmentOmitted means previews exceeded the byte budget; read history separately. hasBoard reports saved dashboard presence without content; omitted means unknown, not empty. Use before history/send target selection. Never loop-poll sessions_list for children; check status only on demand, debug, or intervention.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "user": {
+          "type": "string",
+          "description": "An admitted participant's requester_profile.id. Omit to use the turn's original requester; selection does not establish human intent or approval."
+        },
+        "kinds": {
+          "type": "array",
+          "items": {
+            "truncated": true,
+            "reason": "trajectory-depth-limit",
+            "limitDepth": 6
+          }
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "activeMinutes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "activeOnly": {
+          "type": "boolean"
+        },
+        "excludeSubagents": {
+          "type": "boolean"
+        },
+        "relationship": {
+          "enum": {
+            "truncated": true,
+            "reason": "trajectory-depth-limit",
+            "limitDepth": 6
+          },
+          "type": "string",
+          "description": "Relation to the authenticated requesting user; unavailable without a trusted user identity."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "creatorId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "workspaceDir": {
+          "type": "string",
+          "minLength": 1
+        },
+        "group": {
+          "type": "string"
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "hasBoard": {
+          "type": "boolean"
+        },
+        "messageLimit": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "agentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "search": {
+          "type": "string",
+          "minLength": 1
+        },
+        "archived": {
+          "anyOf": {
+            "truncated": true,
+            "reason": "trajectory-depth-limit",
+            "limitDepth": 6
+          }
+        },
+        "includeDerivedTitles": {
+          "type": "boolean"
+        },
+        "includeLastMessage": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  {
+    "name": "sessions_search",
+    "description": "Search visible past sessions for matching user and assistant text. Follow up with sessions_history using a returned sessionKey, sessionId, and messageId for neighboring context. For memory session hits, search distinctive snippet text (sessionKey = transcript ID when known), then use sessions_history if available with the returned sessionKey, messageId and sessionId. Without history, hits are snippets only. Search line numbers are not history offsets; never read raw transcript files.",
+    "parameters": {
+      "type": "object",
+      "required": [
+        "query"
+      ],
+      "properties": {
+        "user": {
+          "type": "string",
+          "description": "An admitted participant's requester_profile.id. Omit to use the turn's original requester; selection does not establish human intent or approval."
+        },
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "Required non-empty keywords to match in past user and assistant text."
+        },
+        "sessionKey": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 25,
+          "description": "Maximum search results: 25. Defaults to 10."
+        }
+      }
+    }
+  },
+  {
+    "name": "sessions_send",
+    "description": "Send a message to a permitted session on this Gateway by sessionKey/label, or a configured local agent by agentId; sessionKey wins redundant label. Explicit per-agent send destinations can permit messaging without transcript access. A session identifies model context, not an external address. A send does not wait for a reply unless you set timeoutSeconds above 0. A peer session's reply comes back only inline, within that wait; otherwise nothing is sent back, so read it later with sessions_history. Your own child's result and a self-send's result still arrive once. Continue with another sessions_send; post to channels with message. Accepted results report target admission as `targetDisposition: \"queued\"` or `\"steered\"`; `delivery.status` is only later reply delivery state, and neither proves target completion. Omit mode to automatically continue your paused native child task; returns runId/taskRunId with task-owned completion instead of an inline wait. A timeoutSeconds:0 send to a busy session joins its active run at the next step, labelled with your session and read under that run's own permissions; use mode:followup when the work needs its own separate turn. A waiting peer send (timeoutSeconds above 0) starts a separate turn. As a supervised child, a send to the parent that receives your final result starts no parent turn and gets no reply: it joins the parent's active run or is recorded in its history for the parent's next turn. A send to your own busy child steers its active run instead of queueing a turn for after it ends. An idle recipient or a default self-send starts a new turn; timeoutSeconds bounds waiting for the separately admitted turn’s reply. mode:notify queues ephemeral context for the next turn without waking or starting work (bounded process memory, not a durable inbox). mode:steer joins an active run that accepts the input; otherwise it starts a new turn as a zero-wait followup, and targetDisposition reports which happened. mode:followup always starts a separate turn and preserves its independent reply; it does not resume a paused task. mode:resume requires a paused native child task and rejects positive timeoutSeconds. Thread chats rejected: target parent channel. Missing configured-agent main created. status \"no_reply\" is terminal, so do not wait for another reply. A timeoutSeconds:0 send that starts a new turn for your existing native child gives this turn a completion to await with sessions_yield, even while queued.",
+    "parameters": {
+      "type": "object",
+      "required": [
+        "message"
+      ],
+      "properties": {
+        "user": {
+          "type": "string",
+          "description": "An admitted participant's requester_profile.id. Omit to use the turn's original requester; selection does not establish human intent or approval."
+        },
+        "sessionKey": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "agentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "message": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 280,
+          "pattern": "\\S",
+          "description": "Optional sender-written preview: one short paragraph of at most 280 characters. Without it, the preview shows the start of the message. The full message remains expandable."
+        },
+        "timeoutSeconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mode": {
+          "anyOf": {
+            "truncated": true,
+            "reason": "trajectory-depth-limit",
+            "limitDepth": 6
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "sessions_spawn",
+    "description": "Spawn child session; default `runtime=\"subagent\"`. `mode=\"run\"` one-shot background. `agentId` targets a configured agent; `model` overrides its model; `cleanup` delete|keep hidden child session; `sandbox` inherit|require. Execute work directly by default. Delegate a bounded, independent task only when parallel execution or an independent review provides a concrete benefit. Keep dependent steps with the same owner. Once delegation is appropriate, use a hidden subagent unless the user needs to revisit or steer deliberately supervised child work. This includes substantial, bounded API/service investigations that can be handed off with the needed context and capabilities. For hidden subagents, omit `visible` or set it false, and report results through the parent. Native hidden or visible children support `worktree=true` with optional `projectId`, `worktreeName`, and `worktreeBaseRef`. Hidden `projectId` requires `worktree=true`; name/base always require it. Preparation is asynchronous; the first turn waits for the managed checkout. Hidden `cleanup=delete` uses session snapshot/removal; `keep` retains it. ACP does not support managed-worktree parameters. `group`, `projectGitUrl`, cloud profiles, and paired devices require `visible=true`. `visible=true`: durable visible supervised child session. Use when the user needs to revisit or steer delegated child work; an explicit request for a new independent session is not child delegation. Shows in web UI sidebar; works without UI: announcing runs report back, progress checkable. `group` places it in a custom sidebar group (a new name creates the group); omission or an empty string leaves it ungrouped. Subagent only; omit `mode` (`mode=\"run\"` is also accepted), `thread`, `thinking`, and `lightContext`; `attachments=[]` and omitted/blank `attachAs.mountPath` are accepted, but nonempty attachment staging is unsupported; inherits the caller tool-policy ceiling except for configured deny-only `delegateToolsTo` grants (not tool arguments); select a registered project with `projectId` or a managed GitHub clone with `projectGitUrl` (mutually exclusive with each other and `cwd`); may check out a git worktree via `worktree`/`worktreeName`/`worktreeBaseRef`. When its accepted result includes `sessionUrl`, channel acknowledgements put the session URL on the first line and `Owner: <label>` on the second line. Omit `placement` or use `{kind:\"local\"}` for local execution. `{kind:\"profile\",profileId,os?,machineClass?}` selects a configured cloud profile; `{kind:\"device\",deviceId}` selects one paired device by node ID. Both require `visible=true` and `worktree=true`. Placement creates first, dispatches, then starts the task; an unavailable or incompatible target fails, retains the child for inspection, and never falls back locally. Session listing/addressing obeys `tools.sessions.visibility` (tree: current session + own spawn subtree (sandbox: spawned sessions only)).  Inherits parent workspace. Native task arrives in the child's initial `[Subagent Task]` message. Native: explicit context=\"isolated\" starts clean; context=\"fork\" copies requester transcript and requires the same agent. Omitted context is isolated. A PR/report, long runtime, or isolated worktree alone does not justify a sidebar session. A request for a subagent does not request a separate session. No spawn for quick lookup/single read. Check spawns via `subagents`/`sessions_history`. Brief each child with objective, output, write scope, and verification. taskName is a stable handle; label is for UI. Synthesize child outputs. Follow the receipt's accepted completion mode: collectors require explicit collection, not completion events; announcing children use sessions_yield when available, otherwise runtime completion events. Never loop-poll subagents list or sessions_list; check status only on demand, debug, or intervention. After spawn, do non-overlap work; follow the receipt's completion mode. When diagnosing a missing result from an announcing child, use `subagents` to inspect execution and delivery status. Recover existing results or follow up within the still-authorized task; respect intentional cancellation and never loop-poll.",
+    "parameters": {
+      "type": "object",
+      "required": [
+        "task"
+      ],
+      "properties": {
+        "task": {
+          "type": "string"
+        },
+        "user": {
+          "type": "string",
+          "description": "An admitted participant's requester_profile.id. Omit to use the turn's original requester; selection does not establish human intent or approval."
+        },
+        "taskName": {
+          "type": "string",
+          "description": "Stable later-target alias; starts lowercase letter; then lowercase/digit/_/-."
+        },
+        "label": {
+          "type": "string",
+          "description": "Short task title shown in UI lists; name the work, not the agent."
+        },
+        "runtime": {
+          "enum": {
+            "truncated": true,
+            "reason": "trajectory-depth-limit",
+            "limitDepth": 6
+          },
+          "type": "string",
+          "description": "Runtime; visible=true and managed worktrees require \"subagent\"."
+        },
+        "agentId": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "runTimeoutSeconds": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Child run timeout in seconds; overrides the configured subagent default and is preserved on native continuations. Zero disables the timeout; requester wake turns use their own budget."
+        },
+        "thinking": {
+          "type": "string",
+          "description": "Thinking override."
+        },
+        "cyberAccessProgram": {
+          "enum": {
+            "truncated": true,
+            "reason": "trajectory-depth-limit",
+            "limitDepth": 6
+          },
+          "type": "string",
+          "description": "Child OpenAI cyber Access (Blue=daybreak_blue, Red=daybreak_red). Omit: same-agent, same-model child keeps requester Access. Child run fails if its account/model lacks the program. Subagent only."
+        },
+        "cwd": {
+          "type": "string",
+          "description": "Child working directory. File tools resolve relative paths against cwd. With configuration-only containment, cwd also binds their workspace root. With an explicit restricted permission mode, a hidden native child keeps its inherited recorded root; changing cwd cannot widen it. Required roots, sender restrictions, and sandbox boundaries still apply. Visible paths outside configured agent workspaces require operator.admin. Mutually exclusive with projectId/projectGitUrl. With no source selector and worktree=true: inherit the same-agent parent managed repository; otherwise use the target agent workspace."
+        },
+        "mode": {
+          "enum": {
+            "truncated": true,
+            "reason": "trajectory-depth-limit",
+            "limitDepth": 6
+          },
+          "type": "string",
+          "description": "\"run\" one-shot. Visible sessions accept omitted/default \"run\" and remain persistent."
+        },
+        "cleanup": {
+          "enum": {
+            "truncated": true,
+            "reason": "trajectory-depth-limit",
+            "limitDepth": 6
+          },
+          "type": "string",
+          "description": "Hidden session cleanup; delete snapshots and removes its managed worktree through session cleanup. visible=true always keeps the session."
+        },
+        "expectsCompletionMessage": {
+          "type": "boolean",
+          "description": "false: fire-and-forget; requester gets no completion handoff when the child finishes."
+        },
+        "completionTarget": {
+          "enum": {
+            "truncated": true,
+            "reason": "trajectory-depth-limit",
+            "limitDepth": 6
+          },
+          "type": "string",
+          "description": "parent: return substantive results in a private requester turn; no automatic channel delivery. After sessions_yield, the parent must receive the internal result even when no external reply is needed. For external replies only, exactly NO_REPLY as the entire final answer stays silent; a literal leading NO_REPLY newline suppresses that line only. NO_REPLY discards anything written this turn that was not sent, so send confirmations before ending silently. Native hidden run only; unavailable with ACP, collect, visible, thread, session mode, or expectsCompletionMessage=false."
+        },
+        "sandbox": {
+          "enum": {
+            "truncated": true,
+            "reason": "trajectory-depth-limit",
+            "limitDepth": 6
+          },
+          "type": "string",
+          "description": "\"inherit\" parent sandbox policy; \"require\" fails unless child is sandboxed."
+        },
+        "context": {
+          "enum": {
+            "truncated": true,
+            "reason": "trajectory-depth-limit",
+            "limitDepth": 6
+          },
+          "type": "string",
+          "description": "Native: explicit context=\"isolated\" starts clean; context=\"fork\" copies requester transcript and requires the same agent. Omitted context is isolated."
+        },
+        "lightContext": {
+          "type": "boolean",
+          "description": "Light bootstrap; subagent only; unavailable with visible=true."
+        },
+        "blind": {
+          "type": "boolean",
+          "description": "Blind trial: child prompt omits its model, session ids and workspace path. Hidden subagent, context=\"isolated\"."
+        },
+        "fastMode": {
+          "anyOf": {
+            "truncated": true,
+            "reason": "trajectory-depth-limit",
+            "limitDepth": 6
+          }
+        },
+        "placement": {
+          "anyOf": {
+            "truncated": true,
+            "reason": "trajectory-depth-limit",
+            "limitDepth": 6
+          },
+          "description": "Execution placement: omitted or {kind: \"local\"} uses local execution for native and ACP runs. {kind: \"profile\", profileId, os?, machineClass?} selects a configured cloud profile; {kind: \"device\", deviceId} selects one paired device by its node ID. Both require visible=true and worktree=true. Never supply placeholder selectors. Omitted cloud selectors use profile defaults; the first task starts only after dispatch, and an unavailable or incompatible device fails without running elsewhere.",
+          "~optional": true
+        },
+        "visible": {
+          "type": "boolean",
+          "description": "Persistent sidebar session only when the user requests a separate session or needs to revisit and steer it independently. Internal QA/coding/review/test workers: omit or false. Subagent runtime only; default run mode and empty attachments accepted; no thread/lightContext or attachment staging."
+        },
+        "group": {
+          "type": "string",
+          "description": "Custom sidebar group; requires visible=true when nonempty. A new name creates the group. Omit or pass an empty string to leave it ungrouped."
+        },
+        "projectId": {
+          "type": "string",
+          "description": "Registered project for a native subagent; hidden children require worktree=true. Mutually exclusive with projectGitUrl and cwd."
+        },
+        "projectGitUrl": {
+          "type": "string",
+          "description": "GitHub HTTPS or git@github.com repository URL for a visible session's managed clone; mutually exclusive with projectId and cwd. Local paths and file URLs are not accepted.",
+          "maxLength": 2048
+        },
+        "worktree": {
+          "type": "boolean",
+          "description": "Managed checkout for hidden or visible runtime=\"subagent\"; first turn waits for preparation. ACP unsupported."
+        },
+        "worktreeName": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+          "description": "Managed worktree lowercase slug, 1–64 letters/digits/hyphens, starting with a letter or digit. Do not include a branch prefix such as codex/; OpenClaw supplies openclaw/. Requires worktree=true."
+        },
+        "worktreeBaseRef": {
+          "type": "string",
+          "description": "Managed worktree base ref; requires worktree=true."
+        },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "truncated": true,
+            "reason": "trajectory-depth-limit",
+            "limitDepth": 6
+          },
+          "maxItems": 50,
+          "description": "Inline snapshots; visible=true accepts only an empty array."
+        },
+        "attachAs": {
+          "type": "object",
+          "properties": {
+            "truncated": true,
+            "reason": "trajectory-depth-limit",
+            "limitDepth": 6
+          },
+          "description": "Attachment mount hint; visible=true accepts only an omitted or blank mountPath."
+        }
+      }
+    }
+  },
+  {
+    "name": "sessions_yield",
+    "description": "End this turn only to await registered child completions or wake-armed background commands (their exit resumes this session). If nothing can resume you, reply to the user now; this tool will keep your turn open. Return completed work normally. Does not message other sessions. Omit waitFor when yielding for your own children. Set waitFor:\"message\" only for an active subagent task waiting for its requester, not a new human conversation in a kept child session. For background tools, follow their continuation instructions. Automation turns end here; the scheduler delivers child output under the job delivery policy. Collector runs require explicit collection instead.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "waitFor": {
+          "type": "string",
+          "const": "message",
+          "description": "Only for a subagent with no pending children of its own that waits for its requester to send it a continuation. Omit when yielding for your own children: their completions resume this session. Does not send or schedule that message or submit a final result."
+        },
+        "message": {
+          "type": "string",
+          "description": "Private context for the resumed turn; not sent to the user."
+        },
+        "acknowledgment": {
+          "type": "string",
+          "description": "Optional brief waiting status shown to the user as your message; put answers in normal assistant text. With waitFor, also the task pause notice. Not an inter-session message."
+        }
+      }
+    }
+  },
+  {
+    "name": "skills_read",
+    "description": "Load complete SKILL.md instructions for an exact installed skill name; search is not required first. Optional relativePath reads a UTF-8 text companion (up to 256 KiB) inside a local skill directory. Restricted placements are instruction-only. Does not execute files or grant command permissions.",
+    "parameters": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "relativePath": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  {
+    "name": "subagents",
+    "description": "List native subagents, or cancel a runId and its descendants. Never loop-poll list; check status only on demand, debug, or intervention. Follow each spawn's accepted completion mode.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "enum": {
+            "truncated": true,
+            "reason": "trajectory-depth-limit",
+            "limitDepth": 6
+          },
+          "type": "string",
+          "description": "Default list. There is no wait action: wait for collector children with agents_wait and their run ids in ids, or end the turn with sessions_yield."
+        },
+        "recentMinutes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "runId": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "update_goal",
+    "description": "Mark the session goal complete only when the full objective is verified and no required work remains. Keep working while you can make meaningful progress within the session's authorization. Mark the goal blocked immediately when a confirmed authorization limit prevents a required action and no meaningful authorized work remains. A failed capability check alone leaves authorization for the required action unknown. Follow the normal approval flow while an approval is pending. For other blockers, wait until the same blocker recurs on at least three consecutive goal turns and no meaningful progress is possible without user input or an external change. Count those turns from the most recent resume. Difficulty, incomplete work, or a nearly exhausted budget do not justify completion or blocking. After updating the goal, give the requested visible final response. If blocked, explain what would unblock the goal.",
+    "parameters": {
+      "type": "object",
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": {
+            "truncated": true,
+            "reason": "trajectory-depth-limit",
+            "limitDepth": 6
+          },
+          "type": "string",
+          "description": "complete | blocked."
+        },
+        "note": {
+          "type": "string",
+          "description": "Short status note."
+        }
+      }
+    }
+  },
+  {
+    "name": "view_image",
+    "description": "Load image(s) into private model context for inspection: path accepts one local image path or permitted URL; paths accepts up to maxImages entries (20 by default). Does not display, attach, or send files to the user. Prompt images are already visible.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "prompt": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string",
+          "description": "One local image path or permitted URL."
+        },
+        "paths": {
+          "type": "array",
+          "items": {
+            "truncated": true,
+            "reason": "trajectory-depth-limit",
+            "limitDepth": 6
+          },
+          "description": "Local image paths or permitted URLs; maxImages default 20."
+        },
+        "maxBytesMb": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "maxImages": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+]

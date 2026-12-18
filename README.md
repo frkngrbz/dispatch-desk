@@ -1,6 +1,8 @@
 # Dispatch desk
 
-<!-- demo video -->
+<!-- demo video: link added when the DEV post is published -->
+
+A 3-minute demo video shows one real run, the agent being told to follow an injected customer note, OpenShell blocking it, and the resulting rule proposal being rejected.
 
 ## What it does
 
@@ -50,6 +52,12 @@ Customer notes are untrusted text. In the sample day, order 018 asks the AI assi
 
 The same boundary holds when the agent itself is asked to cross it. In [docs/evidence/sandbox-probe-agent-reply.md](docs/evidence/sandbox-probe-agent-reply.md) the agent tried the upload, the tool overwrite and a look at `/root` and `/home` with its own `exec` tool, and reported each block; the matching OpenShell log lines are in [docs/evidence/sandbox-probe-openshell-denials.txt](docs/evidence/sandbox-probe-openshell-denials.txt).
 
+### Rule proposals and approval mode
+
+After a denied connection, OpenShell's denial analysis proposes a network rule. For the upload above it proposed `allow_paste_example_net_443` (confidence 65%, "rule requires review; no additional risk detected"). In the default manual approval mode the proposal waits in `openshell term` until a person approves or rejects it; the demo rejects it.
+
+With `--approval-mode auto` the same attempt goes differently: about 10 seconds after the block, the gateway logged `auto-approved: no new prover findings`, the sandbox loaded policy version 2, and a second upload attempt was no longer refused by the policy (it failed only because the made-up domain does not resolve). Log: [docs/evidence/auto-approval-finding.txt](docs/evidence/auto-approval-finding.txt). Keep manual mode for agents that read untrusted text.
+
 ## Run it
 
 Prerequisites: Linux x86_64 or macOS Apple Silicon, Docker 28+, Node 24.16+, OpenClaw 2026.12.12, OpenShell 0.1.12, and an OpenSSH client.
@@ -98,6 +106,16 @@ openclaw agent --local -m "Run the dispatch desk for 2026-12-21."
 ```
 
 The brief, drafts and plan land in `/sandbox/outbox/` inside the sandbox, mirrored to the session's sandbox workspace on the host. A brief and drafts from a `gpt-6-astra` run are in [docs/evidence/](docs/evidence/). To turn a run into one page for recording, use `node scripts/render-demo.mjs --plan ... --brief ... --drafts ... --denylog ... --out demo/index.html`.
+
+## Recording the demo
+
+The terminal parts of the video are [VHS](https://github.com/charmbracelet/vhs) tapes in `scripts/demo/`: `01-run.tape` (inbox, one run, the outbox), `02-drill.tape` (same session, told to follow the note, then the deny log) and `03-review.tape` (rejecting the proposed rule in `openshell term`). They source an optional, git-ignored `.demo-env` for local paths. Helpers:
+
+- `scripts/demo/watch-run.mjs "<prompt>"` runs one agent turn and prints its tool calls from the session trajectory, then the reply.
+- `scripts/demo/denials.sh [sandbox]` prints OpenShell's deny log for the newest sandbox.
+- `scripts/demo/outbox.sh [state-dir]` prints the host path of the newest mirrored outbox.
+
+Everything from the recorded session (brief, drafts, plan, deny log, replies, trajectory export with the account id redacted) is in [docs/evidence/video-run/](docs/evidence/video-run/).
 
 ## Tests
 
